@@ -1,5 +1,11 @@
 # Revision history for strict-containers
 
+## 0.2.1.1 -- 2026-12-07
+
+- Update to unordered-containers v0.2.21.1, fixing HSEC-2026-0018: `fromList`,
+  `fromListWith` and `fromListWithKey` could share a partially-built map
+  between calls, so a result could contain elements from another call.
+
 ## 0.2.1 -- 2024-08-05
 
 - Update to containers v0.6.7, unordered-containers v0.2.20, vector

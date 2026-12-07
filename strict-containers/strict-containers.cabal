@@ -1,6 +1,6 @@
 Cabal-Version:  2.2
 Name:           strict-containers
-Version:        0.2.1
+Version:        0.2.1.1
 Synopsis:       Strict containers.
 Category:       Data, Data Structures
 Description:
@@ -40,7 +40,7 @@ Description:
 -- generated list for versions
 -- DO NOT EDIT below, AUTOGEN versions
   * containers v0.7
-  * unordered-containers v0.2.20
+  * unordered-containers v0.2.21.1
   * vector vector-0.13.1.0
 -- DO NOT EDIT above, AUTOGEN versions
 License:        BSD-3-Clause
@@ -81,9 +81,9 @@ library
     , containers              >= 0.6.6     && < 0.8
     , deepseq                 >= 1.2       && < 1.6
     , indexed-traversable     >= 0.1.1     && < 0.2
-    , hashable                >= 1.2.7.0   && < 1.6
+    , hashable                >= 1.4       && < 1.6
     , primitive               >= 0.6.4.0   && < 0.10
-    , unordered-containers    >= 0.2.19.1  && < 0.3
+    , unordered-containers    >= 0.2.21.1  && < 0.3
     , strict                  >= 0.4       && < 0.6
     , template-haskell
     , vector                  >= 0.13.0.0  && < 0.14
@@ -96,6 +96,7 @@ library
     -- DO NOT EDIT below, AUTOGEN HashMap
     Data.Strict.HashMap.Autogen.Internal
     Data.Strict.HashMap.Autogen.Internal.List
+    Data.Strict.HashMap.Autogen.Internal.ST
     Data.Strict.HashMap.Autogen.Internal.Array
     Data.Strict.HashMap.Autogen.Internal.Debug
     Data.Strict.HashMap.Autogen.Internal.Strict

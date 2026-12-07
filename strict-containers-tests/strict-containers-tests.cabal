@@ -35,7 +35,7 @@ test-suite strictness-tests
     , binary-instances      >= 1        && < 2
     , containers            >= 0.6.6    && < 0.8
     , lens                  >= 4.19     && < 6
-    , unordered-containers  >= 0.2.19.1 && < 0.3
+    , unordered-containers  >= 0.2.21.1 && < 0.3
     , serialise             >= 0.2.3.0  && < 0.3
     , strict                >= 0.4      && < 0.6
     , vector                >= 0.13.0.0 && < 0.14

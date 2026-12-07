@@ -7,11 +7,12 @@ element into (or replace an existing one in) an Array.
 
 For more discussion see https://github.com/haskell-unordered-containers/unordered-containers/issues/311
 
-diff --git a/src/Data/Strict/HashMap/Autogen/Internal.hs b/src/Data/Strict/HashMap/Autogen/Internal.hs
-index 1cb01da..dfcae84 100644
+We also strip trailing whitespace from two blank lines in Internal.hs, so that
+the generated file matches what is committed.
+
 --- a/src/Data/Strict/HashMap/Autogen/Internal.hs
 +++ b/src/Data/Strict/HashMap/Autogen/Internal.hs
-@@ -179,7 +179,7 @@ import qualified Language.Haskell.TH.Syntax  as TH
+@@ -194,7 +194,7 @@
  hash :: H.Hashable a => a -> Hash
  hash = fromIntegral . H.hash
  
@@ -20,11 +21,27 @@ index 1cb01da..dfcae84 100644
    deriving (Eq)
  
  instance (NFData k, NFData v) => NFData (Leaf k v) where
-diff --git a/src/Data/Strict/HashMap/Autogen/Internal/Array.hs b/src/Data/Strict/HashMap/Autogen/Internal/Array.hs
-index 7c89f50..e789d17 100644
+@@ -1949,7 +1949,7 @@
+       | A.unsafeSameArray ary1 ary2 = Empty
+       | otherwise = runST $ do
+         mary <- A.new_ $ A.length ary1
+-
++
+         -- TODO: i == popCount bResult. Not sure if that would be faster.
+         -- Also i1 is in some relation with b1'
+         let goDA !i !i1 !b1' !bResult !nChanges
+@@ -1972,7 +1972,7 @@
+               where
+                 m = b1' .&. negate b1'
+                 nextB1' = b1' .&. complement m
+-
++
+         (bResult, nChanges) <- goDA 0 0 b1 0 0
+         if nChanges == 0
+           then pure t1
 --- a/src/Data/Strict/HashMap/Autogen/Internal/Array.hs
 +++ b/src/Data/Strict/HashMap/Autogen/Internal/Array.hs
-@@ -197,15 +197,19 @@ liftRnfArray rnf0 ary0 = go ary0 n0 0
+@@ -209,15 +209,19 @@
  -- state thread, with each element containing the specified initial
  -- value.
  new :: Int -> a -> ST s (MArray s a)
@@ -45,9 +62,9 @@ index 7c89f50..e789d17 100644
 -new_ n = new n undefinedElem
 +new_ n = new' n undefinedElem
  
- -- | When 'Exts.shrinkSmallMutableArray#' is available, the returned array is the same as the array given, as it is shrunk in place.
- -- Otherwise a copy is made.
-@@ -222,11 +226,11 @@ shrink mary n = cloneM mary 0 n
+ -- | The returned array is the same as the array given, as it is shrunk in place.
+ shrink :: MArray s a -> Int -> ST s (MArray s a)
+@@ -229,11 +233,11 @@
  {-# INLINE shrink #-}
  
  singleton :: a -> Array a
@@ -61,7 +78,7 @@ index 7c89f50..e789d17 100644
  {-# INLINE singletonM #-}
  
  snoc :: Array a -> a -> Array a
-@@ -239,7 +243,7 @@ snoc ary x = run $ do
+@@ -246,7 +250,7 @@
  {-# INLINE snoc #-}
  
  pair :: a -> a -> Array a
@@ -70,20 +87,18 @@ index 7c89f50..e789d17 100644
      ary <- new 2 x
      write ary 1 y
      return ary
-@@ -252,7 +256,7 @@ read ary _i@(I# i#) = ST $ \ s ->
+@@ -259,7 +263,7 @@
  {-# INLINE read #-}
  
  write :: MArray s a -> Int -> a -> ST s ()
 -write ary _i@(I# i#) b = ST $ \ s ->
 +write ary _i@(I# i#) !b = ST $ \ s ->
-     CHECK_BOUNDS("write", lengthM ary, _i)
+     CHECK_BOUNDS("write", unsafeLengthM ary, _i)
          case writeSmallArray# (unMArray ary) i# b s of
              s' -> (# s' , () #)
-diff --git a/src/Data/Strict/HashMap/Autogen/Strict.hs b/src/Data/Strict/HashMap/Autogen/Strict.hs
-index f40bf25..c1d2d04 100644
 --- a/src/Data/Strict/HashMap/Autogen/Strict.hs
 +++ b/src/Data/Strict/HashMap/Autogen/Strict.hs
-@@ -100,9 +100,6 @@ module Data.Strict.HashMap.Autogen.Strict
+@@ -103,9 +103,6 @@
      , fromList
      , fromListWith
      , fromListWithKey
