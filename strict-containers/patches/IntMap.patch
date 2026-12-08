@@ -1,33 +1,22 @@
 --- a/src/Data/Strict/IntMap/Autogen/Internal.hs
 +++ b/src/Data/Strict/IntMap/Autogen/Internal.hs
-@@ -1,6 +1,8 @@
+@@ -1,6 +1,7 @@
  {-# LANGUAGE CPP #-}
  {-# LANGUAGE BangPatterns #-}
  {-# LANGUAGE PatternGuards #-}
 +{-# LANGUAGE PatternSynonyms #-}
-+{-# LANGUAGE ViewPatterns #-}
  #ifdef __GLASGOW_HASKELL__
  {-# LANGUAGE DeriveLift #-}
  {-# LANGUAGE MagicHash #-}
-@@ -287,6 +289,7 @@
-     , shorter
-     , branchMask
-     , highestBitMask
-+    , pattern IntSetBin
- 
-     -- * Used by "IntMap.Merge.Lazy" and "IntMap.Merge.Strict"
-     , mapWhenMissing
-@@ -307,6 +310,9 @@
+@@ -307,6 +308,7 @@
  import Data.Functor.Classes
  
  import Control.DeepSeq (NFData(rnf))
-+#if MIN_VERSION_containers(0,8,0)
-+import qualified Data.IntSet.Internal.IntTreeCommons as IntSet (Prefix(..))
-+#endif
++import Data.Strict.IntMap.IntSetBin (pattern IntSetBin)
  import Data.Bits
  import qualified Data.Foldable as Foldable
  import Data.Maybe (fromMaybe)
-@@ -367,13 +373,32 @@
+@@ -367,7 +369,7 @@
  --            the left of the Mask bit.
  -- Invariant: In (Bin prefix mask left right), left consists of the elements that
  --            don't have the mask bit set; right is all the elements that do.
@@ -36,32 +25,7 @@
                | Nil
  
  type Prefix = Int
- type Mask   = Int
- 
- 
-+-- | Matches and builds an 'IntSet.Bin' using this module's separate prefix
-+-- and mask fields, whichever IntSet representation the installed containers
-+-- uses. From containers 0.8 an IntSet 'IntSet.Bin' stores a single 'Prefix'
-+-- that is the shared prefix with the mask bit set (the mask bit being its
-+-- least significant set bit), which is @p .|. m@ in this module's terms.
-+pattern IntSetBin :: Prefix -> Mask -> IntSet.IntSet -> IntSet.IntSet -> IntSet.IntSet
-+#if MIN_VERSION_containers(0,8,0)
-+pattern IntSetBin p m l r <- IntSet.Bin (splitIntSetPrefix -> (p, m)) l r
-+  where IntSetBin p m l r = IntSet.Bin (IntSet.Prefix (p .|. m)) l r
-+
-+splitIntSetPrefix :: IntSet.Prefix -> (Prefix, Mask)
-+splitIntSetPrefix (IntSet.Prefix px) = (px `xor` m, m)
-+  where m = px .&. negate px
-+{-# INLINE splitIntSetPrefix #-}
-+#else
-+pattern IntSetBin p m l r = IntSet.Bin p m l r
-+#endif
-+{-# COMPLETE IntSetBin, IntSet.Tip, IntSet.Nil #-}
-+
- -- Some stuff from "Data.IntSet.Internal", for 'restrictKeys' and
- -- 'withoutKeys' to use.
- type IntSetPrefix = Int
-@@ -1153,7 +1178,7 @@
+@@ -1153,7 +1155,7 @@
  --
  -- @since 0.5.8
  withoutKeys :: IntMap a -> IntSet.IntSet -> IntMap a
@@ -70,7 +34,7 @@
      | shorter m1 m2  = difference1
      | shorter m2 m1  = difference2
      | p1 == p2       = bin p1 m1 (withoutKeys l1 l2) (withoutKeys r1 r2)
-@@ -1231,7 +1256,7 @@
+@@ -1231,7 +1233,7 @@
  --
  -- @since 0.5.8
  restrictKeys :: IntMap a -> IntSet.IntSet -> IntMap a
@@ -79,7 +43,7 @@
      | shorter m1 m2  = intersection1
      | shorter m2 m1  = intersection2
      | p1 == p2       = bin p1 m1 (restrictKeys l1 l2) (restrictKeys r1 r2)
-@@ -3084,7 +3109,7 @@
+@@ -3084,7 +3086,7 @@
  keysSet Nil = IntSet.Nil
  keysSet (Tip kx _) = IntSet.singleton kx
  keysSet (Bin p m l r)
@@ -88,7 +52,7 @@
    | otherwise = IntSet.Tip (p .&. IntSet.prefixBitMask) (computeBm (computeBm 0 l) r)
    where computeBm !acc (Bin _ _ l' r') = computeBm (computeBm acc l') r'
          computeBm acc (Tip kx _) = acc .|. IntSet.bitmapOf kx
-@@ -3098,7 +3123,7 @@
+@@ -3098,7 +3100,7 @@
  
  fromSet :: (Key -> a) -> IntSet.IntSet -> IntMap a
  fromSet _ IntSet.Nil = Nil
@@ -107,14 +71,14 @@
  
  {-# OPTIONS_GHC -fno-warn-incomplete-uni-patterns #-}
  
-@@ -279,6 +280,7 @@
-   , binCheckRight
-   , link
-   , linkWithMask
-+  , pattern IntSetBin
- 
-   , (\\)
-   , (!)
+@@ -348,6 +349,7 @@
+   , unions
+   , withoutKeys
+   )
++import Data.Strict.IntMap.IntSetBin (pattern IntSetBin)
+ #ifdef __GLASGOW_HASKELL__
+ import Data.Strict.IntMap.Autogen.Internal.DeprecatedDebug (showTree, showTreeWith)
+ #endif
 @@ -1073,7 +1075,7 @@
  
  fromSet :: (Key -> a) -> IntSet.IntSet -> IntMap a

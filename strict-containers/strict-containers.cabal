@@ -163,6 +163,9 @@ library
     Data.Strict.Vector.Autogen.Mutable
     -- DO NOT EDIT above, AUTOGEN Vector
 
+  other-modules:
+    Data.Strict.IntMap.IntSetBin
+
   include-dirs: include
 
 -- generated list for tests

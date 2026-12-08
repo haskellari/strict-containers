@@ -257,7 +257,7 @@
  
 --- a/strict-containers.cabal
 +++ b/strict-containers.cabal
-@@ -168,24 +168,22 @@
+@@ -171,24 +171,22 @@
  -- generated list for tests
  -- DO NOT EDIT below, AUTOGEN tests
  common containers-deps
@@ -286,7 +286,7 @@
    default-language: Haskell2010
    hs-source-dirs:   tests
    main-is:          map-properties.hs
-@@ -196,9 +194,13 @@
+@@ -199,9 +197,13 @@
    other-extensions:
      BangPatterns
      CPP
@@ -300,7 +300,7 @@
    default-language: Haskell2010
    hs-source-dirs:   tests
    main-is:          map-strictness.hs
-@@ -222,6 +224,7 @@
+@@ -225,6 +227,7 @@
  
  test-suite intmap-strict-properties
    import: containers-test-deps
@@ -308,7 +308,7 @@
    default-language: Haskell2010
    hs-source-dirs:   tests
    main-is:          intmap-properties.hs
-@@ -233,9 +236,13 @@
+@@ -236,9 +239,13 @@
    other-extensions:
      BangPatterns
      CPP
@@ -322,7 +322,7 @@
    default-language: Haskell2010
    hs-source-dirs:   tests
    main-is:          intmap-strictness.hs
-@@ -260,6 +267,7 @@
+@@ -263,6 +270,7 @@
  
  test-suite seq-properties
    import: containers-test-deps
@@ -330,7 +330,7 @@
    default-language: Haskell2010
    hs-source-dirs:   tests
    main-is:          seq-properties.hs
-@@ -291,9 +299,10 @@
+@@ -294,9 +302,10 @@
    ghc-options:      -Wall
  
  test-suite vector-tests-O0
@@ -342,7 +342,7 @@
  
    other-modules: Boilerplater
                   Tests.Bundle
-@@ -301,16 +310,13 @@
+@@ -304,16 +313,13 @@
                   Tests.Vector
                   Tests.Vector.Property
                   Tests.Vector.Boxed
@@ -361,7 +361,7 @@
                   tasty-hunit, tasty-quickcheck,
                   transformers >= 0.2.0.0
  
-@@ -325,12 +331,11 @@
+@@ -328,12 +334,11 @@
                TemplateHaskell
  
    Ghc-Options: -O0 -threaded
