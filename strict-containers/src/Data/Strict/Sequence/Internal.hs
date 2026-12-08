@@ -8,15 +8,15 @@ import Data.Sequence                as L
 import Data.Strict.Sequence.Autogen as S
 
 import Data.Binary
-import Data.Foldable
+import qualified Data.Foldable as Foldable
 import Data.Foldable.WithIndex
 import Data.Functor.WithIndex
 import Data.Traversable.WithIndex
 import Data.Strict.Classes
 
 instance Strict (L.Seq k) (S.Seq k) where
-  toStrict = S.fromList . toList
-  toLazy = L.fromList . toList
+  toStrict = S.fromList . Foldable.toList
+  toLazy = L.fromList . Foldable.toList
   {-# INLINE toStrict #-}
   {-# INLINE toLazy #-}
 
