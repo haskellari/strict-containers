@@ -2,7 +2,6 @@
 {-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE PatternGuards #-}
 {-# LANGUAGE PatternSynonyms #-}
-{-# LANGUAGE ViewPatterns #-}
 #ifdef __GLASGOW_HASKELL__
 {-# LANGUAGE DeriveLift #-}
 {-# LANGUAGE MagicHash #-}
@@ -289,7 +288,6 @@ module Data.Strict.IntMap.Autogen.Internal (
     , shorter
     , branchMask
     , highestBitMask
-    , pattern IntSetBin
 
     -- * Used by "IntMap.Merge.Lazy" and "IntMap.Merge.Strict"
     , mapWhenMissing
@@ -310,9 +308,7 @@ import Data.Semigroup (stimesIdempotentMonoid)
 import Data.Functor.Classes
 
 import Control.DeepSeq (NFData(rnf))
-#if MIN_VERSION_containers(0,8,0)
-import qualified Data.IntSet.Internal.IntTreeCommons as IntSet (Prefix(..))
-#endif
+import Data.Strict.IntMap.IntSetBin (pattern IntSetBin)
 import Data.Bits
 import qualified Data.Foldable as Foldable
 import Data.Maybe (fromMaybe)
@@ -379,25 +375,6 @@ data IntMap a = Bin {-# UNPACK #-} !Prefix
 type Prefix = Int
 type Mask   = Int
 
-
--- | Matches and builds an 'IntSet.Bin' using this module's separate prefix
--- and mask fields, whichever IntSet representation the installed containers
--- uses. From containers 0.8 an IntSet 'IntSet.Bin' stores a single 'Prefix'
--- that is the shared prefix with the mask bit set (the mask bit being its
--- least significant set bit), which is @p .|. m@ in this module's terms.
-pattern IntSetBin :: Prefix -> Mask -> IntSet.IntSet -> IntSet.IntSet -> IntSet.IntSet
-#if MIN_VERSION_containers(0,8,0)
-pattern IntSetBin p m l r <- IntSet.Bin (splitIntSetPrefix -> (p, m)) l r
-  where IntSetBin p m l r = IntSet.Bin (IntSet.Prefix (p .|. m)) l r
-
-splitIntSetPrefix :: IntSet.Prefix -> (Prefix, Mask)
-splitIntSetPrefix (IntSet.Prefix px) = (px `xor` m, m)
-  where m = px .&. negate px
-{-# INLINE splitIntSetPrefix #-}
-#else
-pattern IntSetBin p m l r = IntSet.Bin p m l r
-#endif
-{-# COMPLETE IntSetBin, IntSet.Tip, IntSet.Nil #-}
 
 -- Some stuff from "Data.IntSet.Internal", for 'restrictKeys' and
 -- 'withoutKeys' to use.

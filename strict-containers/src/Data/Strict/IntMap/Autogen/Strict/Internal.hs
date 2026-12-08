@@ -280,7 +280,6 @@ import Data.Strict.IntMap.Autogen.Internal
   , binCheckRight
   , link
   , linkWithMask
-  , pattern IntSetBin
 
   , (\\)
   , (!)
@@ -350,6 +349,7 @@ import Data.Strict.IntMap.Autogen.Internal
   , unions
   , withoutKeys
   )
+import Data.Strict.IntMap.IntSetBin (pattern IntSetBin)
 #ifdef __GLASGOW_HASKELL__
 import Data.Strict.IntMap.Autogen.Internal.DeprecatedDebug (showTree, showTreeWith)
 #endif
