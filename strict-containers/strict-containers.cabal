@@ -182,6 +182,9 @@ test-suite map-strict-properties
   other-extensions:
     BangPatterns
     CPP
+  -- upstream tests use head/tail on lists known to be non-empty
+  if impl(ghc >= 9.8)
+    ghc-options: -Wno-x-partial
 
 test-suite map-strictness-properties
   import: containers-test-deps
@@ -221,6 +224,9 @@ test-suite intmap-strict-properties
   other-extensions:
     BangPatterns
     CPP
+  -- upstream tests use head/tail on lists known to be non-empty
+  if impl(ghc >= 9.8)
+    ghc-options: -Wno-x-partial
 
 test-suite intmap-strictness-properties
   import: containers-test-deps
@@ -311,6 +317,9 @@ test-suite vector-tests-O0
 
   Ghc-Options: -O0 -threaded
   Ghc-Options: -Wall -Wno-orphans -Wno-missing-signatures
+  -- upstream tests use head/tail on lists known to be non-empty
+  if impl(ghc >= 9.8)
+    ghc-options: -Wno-x-partial
 
 
 
