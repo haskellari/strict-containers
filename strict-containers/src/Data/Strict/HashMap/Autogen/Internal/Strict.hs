@@ -193,7 +193,7 @@ insert k !v = HM.insert k v
 -- >   where f new old = new + old
 insertWith :: Hashable k => (v -> v -> v) -> k -> v -> HashMap k v
            -> HashMap k v
-insertWith f0 k0 v0 m0 = go f0 h0 k0 v0 0 m0
+insertWith f0 !k0 v0 m0 = go f0 h0 k0 v0 0 m0
   where
     h0 = hash k0
     go _ !h !k x !_ Empty = leaf h k x

@@ -11,9 +11,7 @@ Homepage:       https://github.com/haskellari/strict-containers
 Cabal-Version: >= 1.10
 Build-type:     Simple
 tested-with:
-  GHC ==8.6.5
-   || ==8.8.4
-   || ==8.10.7
+  GHC ==8.10.7
    || ==9.0.2
    || ==9.2.8
    || ==9.4.8
@@ -30,7 +28,7 @@ test-suite strictness-tests
       strict-containers
     , strict-containers-lens
     , strict-containers-serialise
-    , base                  >= 4.6      && <5
+    , base                  >= 4.14     && <5
     , binary                >= 0.8.4.1  && < 0.9
     , binary-instances      >= 1        && < 2
     , containers            >= 0.6.6    && < 0.8

@@ -5,6 +5,10 @@
 - Update to unordered-containers v0.2.21.1, fixing HSEC-2026-0018: `fromList`,
   `fromListWith` and `fromListWithKey` could share a partially-built map
   between calls, so a result could contain elements from another call.
+- Drop support for GHC < 8.10, which unordered-containers v0.2.21.1 requires.
+- `lookupKey` and `insertWith` on `HashMap` now always evaluate the key to
+  WHNF, as the strict API promises.
+- Build and run the upstream `HashMap` property tests.
 
 ## 0.2.1 -- 2024-08-05
 

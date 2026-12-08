@@ -828,7 +828,7 @@ infixl 9 !
 --
 -- @since 0.2.21
 lookupKey :: Hashable k => k -> HashMap k v -> Maybe k
-lookupKey k = \m -> fromMaybe# (lookupKeyInSubtree# 0 (hash k) k m)
+lookupKey !k = \m -> fromMaybe# (lookupKeyInSubtree# 0 (hash k) k m)
   where
     fromMaybe# (# (##) | #) = Nothing
     fromMaybe# (# | a #) = Just a

@@ -159,7 +159,39 @@ if [ -z "$CLEAN" ]; then
 	cp -a ../contrib/containers/containers-tests/tests/IntMapValidity.hs "$TESTDIR"
 	rename_modules Data/IntMap Data/Strict/IntMap/Autogen "$TESTDIR"/IntMapValidity.hs
 	rename_modules Utils/Containers/Internal Data/Strict/ContainersUtils/Autogen "$TESTDIR"/IntMapValidity.hs
-	copy_test_and_rename unordered-containers tests/Properties/HashMapLazy.hs hashmap-strict-properties Data/HashMap Data/Strict/HashMap/Autogen
+	mkdir -p "$TESTDIR"/Properties "$TESTDIR"/Util
+	cp -a ../contrib/unordered-containers/tests/Properties/{HashMapLazy,HashMapStrict}.hs "$TESTDIR"/Properties/
+	cp -a ../contrib/unordered-containers/tests/Util/Key.hs "$TESTDIR"/Util/
+	rename_modules Data/HashMap Data/Strict/HashMap/Autogen "$TESTDIR"/Properties/HashMapLazy.hs
+	cat > "$TESTDIR"/HashMapMain.hs <<EOF
+module Main (main) where
+
+import qualified Properties.HashMapStrict
+import Test.Tasty (defaultMain)
+
+main :: IO ()
+main = defaultMain Properties.HashMapStrict.tests
+EOF
+	cat >> "$TESTS_CABAL" <<EOF
+test-suite hashmap-strict-properties
+  default-language: Haskell2010
+  hs-source-dirs:   tests
+  main-is:          HashMapMain.hs
+  type:             exitcode-stdio-1.0
+  other-modules:
+    Properties.HashMapStrict
+    Util.Key
+  build-depends:
+      base
+    , containers
+    , hashable
+    , QuickCheck
+    , strict-containers
+    , tasty
+    , tasty-quickcheck
+  ghc-options:      -Wall
+
+EOF
 	copy_test_and_rename vector/vector tests/Main.hs vector-tests-O0 XXX XXX
 	mv "$TESTDIR"/Main.hs "$TESTDIR"/VectorMain.hs
 	cp -a ../contrib/vector/vector/tests/{Tests,Boilerplater.hs,Utilities.hs} "$TESTDIR"

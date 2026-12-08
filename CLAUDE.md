@@ -20,7 +20,7 @@ cabal test all
 cabal test strictness-tests            # cross-package strictness checks
 cabal test map-strict-properties       # one upstream-derived suite; others:
   # map-strictness-properties intmap-strict-properties intmap-strictness-properties
-  # seq-properties vector-tests-O0
+  # seq-properties hashmap-strict-properties vector-tests-O0
 cabal test map-strict-properties --test-options='-p /insert/'   # tasty pattern filter
 ```
 
