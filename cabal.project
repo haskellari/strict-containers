@@ -2,3 +2,9 @@ packages: strict-containers/
 packages: strict-containers-lens/
 packages: strict-containers-serialise/
 packages: strict-containers-tests/
+
+
+if impl (ghc >= 9.14)
+  allow-newer:
+    , cborg:base
+    , serialise:base
