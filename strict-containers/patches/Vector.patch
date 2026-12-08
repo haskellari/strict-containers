@@ -16,11 +16,16 @@ type ([.. ->] a -> ..), e.g. from Data.Primitive.Array or a GHC primop.
 
 For more discussion see https://github.com/haskell/vector/issues/380
 
-diff --git b/src/Data/Strict/Vector/Autogen.hs a/src/Data/Strict/Vector/Autogen.hs
-index 0e4fdcb..9f526c5 100644
---- b/src/Data/Strict/Vector/Autogen.hs
-+++ a/src/Data/Strict/Vector/Autogen.hs
-@@ -177,8 +177,8 @@ module Data.Strict.Vector.Autogen (
+--- a/src/Data/Strict/Vector/Autogen.hs
++++ b/src/Data/Strict/Vector/Autogen.hs
+@@ -1,6 +1,5 @@
+ {-# LANGUAGE BangPatterns #-}
+ {-# LANGUAGE CPP #-}
+-{-# LANGUAGE DeriveDataTypeable #-}
+ {-# LANGUAGE FlexibleInstances #-}
+ {-# LANGUAGE MultiParamTypeClasses #-}
+ {-# LANGUAGE RankNTypes #-}
+@@ -177,8 +176,8 @@
  
  import Data.Strict.Vector.Autogen.Mutable  ( MVector(..) )
  import Data.Primitive.Array
@@ -31,7 +36,7 @@ index 0e4fdcb..9f526c5 100644
  
  import Control.DeepSeq ( NFData(rnf)
  #if MIN_VERSION_deepseq(1,4,3)
-@@ -199,7 +199,7 @@ import Data.Function ( fix )
+@@ -199,11 +198,10 @@
  
  import Prelude
    ( Eq, Ord, Num, Enum, Monoid, Functor, Monad, Show, Bool, Ordering(..), Int, Maybe, Either
@@ -40,7 +45,19 @@ index 0e4fdcb..9f526c5 100644
    , (>>=), (+), (-), (<), (<=), (>), (>=), (==), (/=), (&&), (.), ($) )
  
  import Data.Functor.Classes (Eq1 (..), Ord1 (..), Read1 (..), Show1 (..))
-@@ -285,6 +285,9 @@ instance G.Vector Vector a where
+-import Data.Typeable  ( Typeable )
+ import Data.Data      ( Data(..) )
+ import Text.Read      ( Read(..), readListPrecDefault )
+ import Data.Semigroup ( Semigroup(..) )
+@@ -219,7 +217,6 @@
+ data Vector a = Vector {-# UNPACK #-} !Int
+                        {-# UNPACK #-} !Int
+                        {-# UNPACK #-} !(Array a)
+-        deriving ( Typeable )
+
+ liftRnfV :: (a -> ()) -> Vector a -> ()
+ liftRnfV elemRnf = foldl' (\_ -> elemRnf) ()
+@@ -285,6 +282,9 @@
    basicUnsafeCopy (MVector i n dst) (Vector j _ src)
      = copyArray dst i src j n
  
@@ -50,11 +67,16 @@ index 0e4fdcb..9f526c5 100644
  -- See http://trac.haskell.org/vector/ticket/12
  instance Eq a => Eq (Vector a) where
    {-# INLINE (==) #-}
-diff --git b/src/Data/Strict/Vector/Autogen/Mutable.hs a/src/Data/Strict/Vector/Autogen/Mutable.hs
-index 05d8b03..bc2418b 100644
---- b/src/Data/Strict/Vector/Autogen/Mutable.hs
-+++ a/src/Data/Strict/Vector/Autogen/Mutable.hs
-@@ -71,7 +71,7 @@ module Data.Strict.Vector.Autogen.Mutable (
+--- a/src/Data/Strict/Vector/Autogen/Mutable.hs
++++ b/src/Data/Strict/Vector/Autogen/Mutable.hs
+@@ -1,6 +1,5 @@
+ {-# LANGUAGE BangPatterns #-}
+ {-# LANGUAGE CPP #-}
+-{-# LANGUAGE DeriveDataTypeable #-}
+ {-# LANGUAGE FlexibleInstances #-}
+ {-# LANGUAGE MultiParamTypeClasses #-}
+ {-# LANGUAGE RoleAnnotations #-}
+@@ -71,7 +70,7 @@
  ) where
  
  import           Control.Monad (when, liftM)
@@ -63,7 +85,23 @@ index 05d8b03..bc2418b 100644
  import           Data.Strict.Vector.Autogen.Internal.Check
  import           Data.Primitive.Array
  import           Control.Monad.Primitive
-@@ -135,7 +135,7 @@ instance G.MVector MVector a where
+@@ -81,7 +80,6 @@
+   , compare, return, otherwise, error
+   , (>>=), (+), (-), (*), (<), (>), (>=), (&&), (||), ($), (>>) )
+
+-import Data.Typeable ( Typeable )
+
+ #include "vector.h"
+
+@@ -95,7 +93,6 @@
+                            , _array  :: {-# UNPACK #-} !(MutableArray s a)
+                            -- ^ Underlying array
+                            }
+-        deriving ( Typeable )
+
+ type IOVector = MVector RealWorld
+ type STVector s = MVector s
+@@ -135,7 +132,7 @@
    basicInitialize _ = return ()
  
    {-# INLINE basicUnsafeReplicate #-}
@@ -72,7 +110,7 @@ index 05d8b03..bc2418b 100644
      = do
          arr <- newArray n x
          return (MVector 0 n arr)
-@@ -144,7 +144,7 @@ instance G.MVector MVector a where
+@@ -144,7 +141,7 @@
    basicUnsafeRead (MVector i _ arr) j = readArray arr (i+j)
  
    {-# INLINE basicUnsafeWrite #-}
