@@ -12,7 +12,6 @@ import Data.Foldable
 import Data.Foldable.WithIndex
 import Data.Functor.WithIndex
 import Data.Traversable.WithIndex
-import Data.Semigroup (Semigroup (..)) -- helps with compatibility
 import Data.Strict.Classes
 
 instance Strict (L.Seq k) (S.Seq k) where

@@ -16,5 +16,5 @@ module Data.Strict.IntMap
   ( module Data.Strict.IntMap.Autogen.Strict
   ) where
 
-import Data.Strict.IntMap.Internal
+import Data.Strict.IntMap.Internal ()
 import Data.Strict.IntMap.Autogen.Strict

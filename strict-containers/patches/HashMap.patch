@@ -39,7 +39,7 @@ the generated file matches what is committed.
        | A.unsafeSameArray ary1 ary2 = Empty
        | otherwise = runST $ do
          mary <- A.new_ $ A.length ary1
--
+-    
 +
          -- TODO: i == popCount bResult. Not sure if that would be faster.
          -- Also i1 is in some relation with b1'
@@ -48,7 +48,7 @@ the generated file matches what is committed.
                where
                  m = b1' .&. negate b1'
                  nextB1' = b1' .&. complement m
--
+-    
 +
          (bResult, nChanges) <- goDA 0 0 b1 0 0
          if nChanges == 0
@@ -112,7 +112,7 @@ the generated file matches what is committed.
              s' -> (# s' , () #)
 --- a/src/Data/Strict/HashMap/Autogen/Strict.hs
 +++ b/src/Data/Strict/HashMap/Autogen/Strict.hs
-@@ -103,9 +103,6 @@
+@@ -103,15 +103,11 @@
      , fromList
      , fromListWith
      , fromListWithKey
@@ -122,6 +122,12 @@ the generated file matches what is committed.
      ) where
  
  import Data.Strict.HashMap.Autogen.Internal.Strict
+ import Prelude                      ()
+
+-import qualified Data.HashSet.Internal as HS
+
+ -- $strictness
+ --
 --- a/src/Data/Strict/HashMap/Autogen/Internal/Strict.hs
 +++ b/src/Data/Strict/HashMap/Autogen/Internal/Strict.hs
 @@ -193,7 +193,7 @@

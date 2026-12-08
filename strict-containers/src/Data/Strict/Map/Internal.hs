@@ -12,7 +12,6 @@ import Data.Binary
 import Data.Foldable.WithIndex
 import Data.Functor.WithIndex
 import Data.Traversable.WithIndex
-import Data.Semigroup (Semigroup (..)) -- helps with compatibility
 import Data.Strict.Classes
 
 instance (Eq k, Ord k) => Strict (L.Map k v) (S.Map k v) where

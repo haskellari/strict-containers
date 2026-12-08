@@ -1,6 +1,7 @@
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TypeFamilies #-}
+{-# LANGUAGE TypeOperators #-}
 
 module Main (main) where
 
@@ -27,7 +28,6 @@ import qualified Codec.Serialise as S
 import Control.Lens
 import Control.Exception
 import Data.Binary.Instances
-import Data.Semigroup (Semigroup (..)) -- helps with compatibility
 import Data.Strict.Classes (Strict(..))
 import Data.Strict.Containers.Lens ()
 import Data.Strict.Containers.Serialise ()

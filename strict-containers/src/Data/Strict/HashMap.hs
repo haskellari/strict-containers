@@ -17,5 +17,5 @@ module Data.Strict.HashMap
   ) where
 
 import Data.HashMap.Strict ()
-import Data.Strict.HashMap.Internal
+import Data.Strict.HashMap.Internal ()
 import Data.Strict.HashMap.Autogen.Strict
