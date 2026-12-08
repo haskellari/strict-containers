@@ -1,6 +1,6 @@
 Cabal-Version:  2.2
 Name:           strict-containers
-Version:        0.2.1.1
+Version:        0.2.2
 Synopsis:       Strict containers.
 Category:       Data, Data Structures
 Description:
