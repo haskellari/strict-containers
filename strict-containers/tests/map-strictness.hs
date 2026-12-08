@@ -147,9 +147,17 @@ tExtraThunksL = testGroup "Map.Lazy - extra thunks" $
     , check "insert"          True  $ L.insert 42 () m0
     , check "insertWith"      False $ L.insertWith const 42 () m0
     , check "fromList"        True  $ L.fromList [(42,()),(42,())]
+#if !MIN_VERSION_containers(0,8,0)
+    -- containers-0.8 no longer leaves a thunk here, and upstream dropped
+    -- these lazy extra-thunk checks.
     , check "fromListWith"    False $ L.fromListWith const [(42,()),(42,())]
+#endif
     , check "fromAscList"     True  $ L.fromAscList [(42,()),(42,())]
+#if !MIN_VERSION_containers(0,8,0)
+    -- containers-0.8 no longer leaves a thunk here, and upstream dropped
+    -- these lazy extra-thunk checks.
     , check "fromAscListWith" False $ L.fromAscListWith const [(42,()),(42,())]
+#endif
     , check "fromDistinctAscList" True $ L.fromAscList [(42,())]
     ]
   where

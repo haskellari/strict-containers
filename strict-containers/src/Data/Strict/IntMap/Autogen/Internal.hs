@@ -1,6 +1,8 @@
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE PatternGuards #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# LANGUAGE ViewPatterns #-}
 #ifdef __GLASGOW_HASKELL__
 {-# LANGUAGE DeriveLift #-}
 {-# LANGUAGE MagicHash #-}
@@ -287,6 +289,7 @@ module Data.Strict.IntMap.Autogen.Internal (
     , shorter
     , branchMask
     , highestBitMask
+    , pattern IntSetBin
 
     -- * Used by "IntMap.Merge.Lazy" and "IntMap.Merge.Strict"
     , mapWhenMissing
@@ -307,6 +310,9 @@ import Data.Semigroup (stimesIdempotentMonoid)
 import Data.Functor.Classes
 
 import Control.DeepSeq (NFData(rnf))
+#if MIN_VERSION_containers(0,8,0)
+import qualified Data.IntSet.Internal.IntTreeCommons as IntSet (Prefix(..))
+#endif
 import Data.Bits
 import qualified Data.Foldable as Foldable
 import Data.Maybe (fromMaybe)
@@ -373,6 +379,25 @@ data IntMap a = Bin {-# UNPACK #-} !Prefix
 type Prefix = Int
 type Mask   = Int
 
+
+-- | Matches and builds an 'IntSet.Bin' using this module's separate prefix
+-- and mask fields, whichever IntSet representation the installed containers
+-- uses. From containers 0.8 an IntSet 'IntSet.Bin' stores a single 'Prefix'
+-- that is the shared prefix with the mask bit set (the mask bit being its
+-- least significant set bit), which is @p .|. m@ in this module's terms.
+pattern IntSetBin :: Prefix -> Mask -> IntSet.IntSet -> IntSet.IntSet -> IntSet.IntSet
+#if MIN_VERSION_containers(0,8,0)
+pattern IntSetBin p m l r <- IntSet.Bin (splitIntSetPrefix -> (p, m)) l r
+  where IntSetBin p m l r = IntSet.Bin (IntSet.Prefix (p .|. m)) l r
+
+splitIntSetPrefix :: IntSet.Prefix -> (Prefix, Mask)
+splitIntSetPrefix (IntSet.Prefix px) = (px `xor` m, m)
+  where m = px .&. negate px
+{-# INLINE splitIntSetPrefix #-}
+#else
+pattern IntSetBin p m l r = IntSet.Bin p m l r
+#endif
+{-# COMPLETE IntSetBin, IntSet.Tip, IntSet.Nil #-}
 
 -- Some stuff from "Data.IntSet.Internal", for 'restrictKeys' and
 -- 'withoutKeys' to use.
@@ -1153,7 +1178,7 @@ differenceWithKey f m1 m2
 --
 -- @since 0.5.8
 withoutKeys :: IntMap a -> IntSet.IntSet -> IntMap a
-withoutKeys t1@(Bin p1 m1 l1 r1) t2@(IntSet.Bin p2 m2 l2 r2)
+withoutKeys t1@(Bin p1 m1 l1 r1) t2@(IntSetBin p2 m2 l2 r2)
     | shorter m1 m2  = difference1
     | shorter m2 m1  = difference2
     | p1 == p2       = bin p1 m1 (withoutKeys l1 l2) (withoutKeys r1 r2)
@@ -1231,7 +1256,7 @@ intersection m1 m2
 --
 -- @since 0.5.8
 restrictKeys :: IntMap a -> IntSet.IntSet -> IntMap a
-restrictKeys t1@(Bin p1 m1 l1 r1) t2@(IntSet.Bin p2 m2 l2 r2)
+restrictKeys t1@(Bin p1 m1 l1 r1) t2@(IntSetBin p2 m2 l2 r2)
     | shorter m1 m2  = intersection1
     | shorter m2 m1  = intersection2
     | p1 == p2       = bin p1 m1 (restrictKeys l1 l2) (restrictKeys r1 r2)
@@ -3084,7 +3109,7 @@ keysSet :: IntMap a -> IntSet.IntSet
 keysSet Nil = IntSet.Nil
 keysSet (Tip kx _) = IntSet.singleton kx
 keysSet (Bin p m l r)
-  | m .&. IntSet.suffixBitMask == 0 = IntSet.Bin p m (keysSet l) (keysSet r)
+  | m .&. IntSet.suffixBitMask == 0 = IntSetBin p m (keysSet l) (keysSet r)
   | otherwise = IntSet.Tip (p .&. IntSet.prefixBitMask) (computeBm (computeBm 0 l) r)
   where computeBm !acc (Bin _ _ l' r') = computeBm (computeBm acc l') r'
         computeBm acc (Tip kx _) = acc .|. IntSet.bitmapOf kx
@@ -3098,7 +3123,7 @@ keysSet (Bin p m l r)
 
 fromSet :: (Key -> a) -> IntSet.IntSet -> IntMap a
 fromSet _ IntSet.Nil = Nil
-fromSet f (IntSet.Bin p m l r) = Bin p m (fromSet f l) (fromSet f r)
+fromSet f (IntSetBin p m l r) = Bin p m (fromSet f l) (fromSet f r)
 fromSet f (IntSet.Tip kx bm) = buildTree f kx bm (IntSet.suffixBitMask + 1)
   where
     -- This is slightly complicated, as we to convert the dense
