@@ -1,9 +1,11 @@
 # Revision history for strict-containers-lens
 
-## 0.2.1 -- 2024-08-05
+## 0.2.1 -- 2026-12-09
 
-- Update to containers v0.6.7, unordered-containers v0.2.20, vector
-  v0.13.1.0. Includes support for GHC 9.10.
+- Support strict-containers v0.2.1 and v0.2.2, which update to containers
+  v0.7, unordered-containers v0.2.21.1 and vector v0.13.1.0.
+- Support GHC 9.10, 9.12 and 9.14. Drop support for GHC < 8.10.
+- Add an upper bound on strict-containers.
 
 ## 0.2 -- 2022-12-12
 
