@@ -7,6 +7,11 @@ element into (or replace an existing one in) an Array.
 
 For more discussion see https://github.com/haskell-unordered-containers/unordered-containers/issues/311
 
+We also force the key argument of `lookupKey` and `insertWith`. Upstream these
+can return without evaluating the key (e.g. via the `ptrEq` fast path in
+`insertWith`), which breaks the strict API's guarantee that key arguments are
+evaluated to WHNF.
+
 We also strip trailing whitespace from two blank lines in Internal.hs, so that
 the generated file matches what is committed.
 
@@ -21,6 +26,15 @@ the generated file matches what is committed.
    deriving (Eq)
  
  instance (NFData k, NFData v) => NFData (Leaf k v) where
+@@ -828,7 +828,7 @@
+ --
+ -- @since 0.2.21
+ lookupKey :: Hashable k => k -> HashMap k v -> Maybe k
+-lookupKey k = \m -> fromMaybe# (lookupKeyInSubtree# 0 (hash k) k m)
++lookupKey !k = \m -> fromMaybe# (lookupKeyInSubtree# 0 (hash k) k m)
+   where
+     fromMaybe# (# (##) | #) = Nothing
+     fromMaybe# (# | a #) = Just a
 @@ -1949,7 +1949,7 @@
        | A.unsafeSameArray ary1 ary2 = Empty
        | otherwise = runST $ do
@@ -108,3 +122,14 @@ the generated file matches what is committed.
      ) where
  
  import Data.Strict.HashMap.Autogen.Internal.Strict
+--- a/src/Data/Strict/HashMap/Autogen/Internal/Strict.hs
++++ b/src/Data/Strict/HashMap/Autogen/Internal/Strict.hs
+@@ -193,7 +193,7 @@
+ -- >   where f new old = new + old
+ insertWith :: Hashable k => (v -> v -> v) -> k -> v -> HashMap k v
+            -> HashMap k v
+-insertWith f0 k0 v0 m0 = go f0 h0 k0 v0 0 m0
++insertWith f0 !k0 v0 m0 = go f0 h0 k0 v0 0 m0
+   where
+     h0 = hash k0
+     go _ !h !k x !_ Empty = leaf h k x

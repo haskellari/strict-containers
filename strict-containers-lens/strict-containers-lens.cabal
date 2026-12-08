@@ -14,11 +14,7 @@ Build-type:     Simple
 extra-source-files:
     CHANGELOG.md
 tested-with:
-  GHC ==8.2.2
-   || ==8.4.4
-   || ==8.6.5
-   || ==8.8.4
-   || ==8.10.7
+  GHC ==8.10.7
    || ==9.0.2
    || ==9.2.8
    || ==9.4.8
@@ -32,7 +28,7 @@ library
   ghc-options:      -Wall
 
   build-depends:
-      base                  >= 4.5.0.0  && < 5
+      base                  >= 4.14     && < 5
     , hashable              >= 1.4      && < 1.6
     , strict-containers     >= 0.2
     , lens                  >= 4.19     && < 6
