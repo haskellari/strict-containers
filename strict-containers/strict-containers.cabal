@@ -283,6 +283,7 @@ test-suite hashmap-strict-properties
   hs-source-dirs:   tests
   main-is:          HashMapMain.hs
   type:             exitcode-stdio-1.0
+  cpp-options:      -DSTRICT
   other-modules:
     Properties.HashMapStrict
     Util.Key
