@@ -13,7 +13,10 @@ import Test.Tasty
 import Test.Tasty.QuickCheck hiding (testProperties)
 
 import Text.Show.Functions ()
-import Data.List           (foldl', foldl1', unfoldr, find, findIndex)
+import Data.List           (foldl1', unfoldr, find, findIndex)
+#if !MIN_VERSION_base(4,20,0)
+import Data.List           (foldl')
+#endif
 
 
 type CommonContext a = ( Eq a, Show a, Arbitrary a, CoArbitrary a, TestData a

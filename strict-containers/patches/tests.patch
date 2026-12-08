@@ -229,7 +229,7 @@
  
 --- a/strict-containers.cabal
 +++ b/strict-containers.cabal
-@@ -158,23 +158,20 @@
+@@ -160,23 +160,20 @@
  -- DO NOT EDIT below, AUTOGEN tests
  common containers-deps
    build-depends:
@@ -256,7 +256,13 @@
    default-language: Haskell2010
    hs-source-dirs:   tests
    main-is:          map-properties.hs
-@@ -188,6 +185,7 @@
+@@ -187,9 +184,13 @@
+   other-extensions:
+     BangPatterns
+     CPP
++  -- upstream tests use head/tail on lists known to be non-empty
++  if impl(ghc >= 9.8)
++    ghc-options: -Wno-x-partial
 
  test-suite map-strictness-properties
    import: containers-test-deps
@@ -264,7 +270,7 @@
    default-language: Haskell2010
    hs-source-dirs:   tests
    main-is:          map-strictness.hs
-@@ -211,6 +209,7 @@
+@@ -213,6 +214,7 @@
 
  test-suite intmap-strict-properties
    import: containers-test-deps
@@ -272,7 +278,13 @@
    default-language: Haskell2010
    hs-source-dirs:   tests
    main-is:          intmap-properties.hs
-@@ -225,6 +224,7 @@
+@@ -224,9 +226,13 @@
+   other-extensions:
+     BangPatterns
+     CPP
++  -- upstream tests use head/tail on lists known to be non-empty
++  if impl(ghc >= 9.8)
++    ghc-options: -Wno-x-partial
 
  test-suite intmap-strictness-properties
    import: containers-test-deps
@@ -280,7 +292,7 @@
    default-language: Haskell2010
    hs-source-dirs:   tests
    main-is:          intmap-strictness.hs
-@@ -249,6 +249,7 @@
+@@ -251,6 +257,7 @@
 
  test-suite seq-properties
    import: containers-test-deps
@@ -288,16 +300,16 @@
    default-language: Haskell2010
    hs-source-dirs:   tests
    main-is:          seq-properties.hs
-@@ -280,7 +281,7 @@
+@@ -282,7 +289,7 @@
  test-suite vector-tests-O0
    Default-Language: Haskell2010
    type: exitcode-stdio-1.0
 -  Main-Is:  Main.hs
 +  Main-Is:  VectorMain.hs
- 
+
    other-modules: Boilerplater
                   Tests.Bundle
-@@ -288,16 +289,13 @@
+@@ -290,16 +297,13 @@
                   Tests.Vector
                   Tests.Vector.Property
                   Tests.Vector.Boxed
@@ -306,7 +318,7 @@
 -                 Tests.Vector.Unboxed
                   Tests.Vector.UnitTests
                   Utilities
- 
+
    hs-source-dirs: tests
 -  Build-Depends: base >= 4.5 && < 5, template-haskell, base-orphans >= 0.6, vector,
 +  Build-Depends: base >= 4.5 && < 5, template-haskell, base-orphans >= 0.6, vector, strict-containers,
@@ -316,17 +328,34 @@
                   tasty-hunit, tasty-quickcheck,
                   transformers >= 0.2.0.0
 
-@@ -312,12 +310,8 @@
+@@ -314,12 +318,11 @@
                TemplateHaskell
 
    Ghc-Options: -O0 -threaded
 -  Ghc-Options: -Wall
 +  Ghc-Options: -Wall -Wno-orphans -Wno-missing-signatures
- 
++  -- upstream tests use head/tail on lists known to be non-empty
++  if impl(ghc >= 9.8)
++    ghc-options: -Wno-x-partial
+
 -  if !flag(Wall)
 -    Ghc-Options: -fno-warn-orphans -fno-warn-missing-signatures
 -    if impl(ghc >= 8.0) && impl(ghc < 8.1)
 -      Ghc-Options: -Wno-redundant-constraints
- 
- 
+
+
  -- DO NOT EDIT above, AUTOGEN tests
+--- a/tests/Tests/Bundle.hs
++++ b/tests/Tests/Bundle.hs
+@@ -13,7 +13,10 @@
+ import Test.Tasty.QuickCheck hiding (testProperties)
+ 
+ import Text.Show.Functions ()
+-import Data.List           (foldl', foldl1', unfoldr, find, findIndex)
++import Data.List           (foldl1', unfoldr, find, findIndex)
++#if !MIN_VERSION_base(4,20,0)
++import Data.List           (foldl')
++#endif
+ 
+ 
+ type CommonContext a = ( Eq a, Show a, Arbitrary a, CoArbitrary a, TestData a
