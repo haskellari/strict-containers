@@ -25,7 +25,11 @@ tested-with:
 library
   default-language: Haskell2010
   hs-source-dirs:   src
-  ghc-options:      -Wall
+  ghc-options:      -Wall -Wmissing-methods -Wmissing-fields
+  if impl(ghc >= 9.0)
+    ghc-options:    -Wincomplete-patterns -Wincomplete-uni-patterns
+  if impl(ghc >= 9.4)
+    ghc-options:    -Wunused-packages
 
   build-depends:
       base                  >= 4.14     && < 5

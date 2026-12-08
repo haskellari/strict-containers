@@ -229,16 +229,18 @@
  
 --- a/strict-containers.cabal
 +++ b/strict-containers.cabal
-@@ -160,23 +160,20 @@
+@@ -169,24 +169,22 @@
+ -- generated list for tests
  -- DO NOT EDIT below, AUTOGEN tests
  common containers-deps
++  import: warnings
    build-depends:
 -      array    >=0.4.0.0
 -    , base     >=4.10    && <5
 -    , deepseq  >=1.2     && <1.5
 -    , template-haskell
 +      base     >=4.10    && <5
-
+ 
  common containers-test-deps
    import: containers-deps
    build-depends:
@@ -249,67 +251,70 @@
      , tasty-hunit
      , tasty-quickcheck
 -    , transformers
-
+ 
  test-suite map-strict-properties
    import: containers-test-deps
 +  build-depends: containers, transformers
    default-language: Haskell2010
    hs-source-dirs:   tests
    main-is:          map-properties.hs
-@@ -187,9 +184,13 @@
+@@ -197,9 +195,13 @@
    other-extensions:
      BangPatterns
      CPP
 +  -- upstream tests use head/tail on lists known to be non-empty
 +  if impl(ghc >= 9.8)
 +    ghc-options: -Wno-x-partial
-
+ 
  test-suite map-strictness-properties
    import: containers-test-deps
 +  build-depends: containers
    default-language: Haskell2010
    hs-source-dirs:   tests
    main-is:          map-strictness.hs
-@@ -213,6 +214,7 @@
-
+@@ -223,6 +225,7 @@
+ 
  test-suite intmap-strict-properties
    import: containers-test-deps
 +  build-depends: containers
    default-language: Haskell2010
    hs-source-dirs:   tests
    main-is:          intmap-properties.hs
-@@ -224,9 +226,13 @@
+@@ -234,9 +237,13 @@
    other-extensions:
      BangPatterns
      CPP
 +  -- upstream tests use head/tail on lists known to be non-empty
 +  if impl(ghc >= 9.8)
 +    ghc-options: -Wno-x-partial
-
+ 
  test-suite intmap-strictness-properties
    import: containers-test-deps
 +  build-depends: containers
    default-language: Haskell2010
    hs-source-dirs:   tests
    main-is:          intmap-strictness.hs
-@@ -251,6 +257,7 @@
-
+@@ -261,6 +268,7 @@
+ 
  test-suite seq-properties
    import: containers-test-deps
 +  build-depends: array >=0.4.0.0, deepseq >=1.2 && <1.6, template-haskell, transformers
    default-language: Haskell2010
    hs-source-dirs:   tests
    main-is:          seq-properties.hs
-@@ -282,7 +289,7 @@
+@@ -291,9 +299,10 @@
+   ghc-options:      -Wall
+ 
  test-suite vector-tests-O0
++  import: warnings
    Default-Language: Haskell2010
    type: exitcode-stdio-1.0
 -  Main-Is:  Main.hs
 +  Main-Is:  VectorMain.hs
-
+ 
    other-modules: Boilerplater
                   Tests.Bundle
-@@ -290,16 +297,13 @@
+@@ -301,16 +310,13 @@
                   Tests.Vector
                   Tests.Vector.Property
                   Tests.Vector.Boxed
@@ -318,7 +323,7 @@
 -                 Tests.Vector.Unboxed
                   Tests.Vector.UnitTests
                   Utilities
-
+ 
    hs-source-dirs: tests
 -  Build-Depends: base >= 4.5 && < 5, template-haskell, base-orphans >= 0.6, vector,
 +  Build-Depends: base >= 4.5 && < 5, template-haskell, base-orphans >= 0.6, vector, strict-containers,
@@ -327,23 +332,23 @@
 +                 QuickCheck >= 2.9 && < 2.15, tasty,
                   tasty-hunit, tasty-quickcheck,
                   transformers >= 0.2.0.0
-
-@@ -314,12 +318,11 @@
+ 
+@@ -325,12 +331,11 @@
                TemplateHaskell
-
+ 
    Ghc-Options: -O0 -threaded
 -  Ghc-Options: -Wall
 +  Ghc-Options: -Wall -Wno-orphans -Wno-missing-signatures
 +  -- upstream tests use head/tail on lists known to be non-empty
 +  if impl(ghc >= 9.8)
 +    ghc-options: -Wno-x-partial
-
+ 
 -  if !flag(Wall)
 -    Ghc-Options: -fno-warn-orphans -fno-warn-missing-signatures
 -    if impl(ghc >= 8.0) && impl(ghc < 8.1)
 -      Ghc-Options: -Wno-redundant-constraints
-
-
+ 
+ 
  -- DO NOT EDIT above, AUTOGEN tests
 --- a/tests/Tests/Bundle.hs
 +++ b/tests/Tests/Bundle.hs
@@ -359,3 +364,23 @@
  
  
  type CommonContext a = ( Eq a, Show a, Arbitrary a, CoArbitrary a, TestData a
+--- a/tests/intmap-properties.hs
++++ b/tests/intmap-properties.hs
+@@ -1284,6 +1284,7 @@
+                                             (Nothing, Just y) -> if keep_y then Just (k, y) else Nothing
+                                             (Just x, Nothing) -> if keep_x then Just (k, x) else Nothing
+                                             (Just x, Just y) -> (\v -> (k, v)) `fmap` f k x y
++                                            (Nothing, Nothing) -> Nothing -- unreachable: k is a key of xs' or ys'
+ 
+           -- We prevent inlining testMergeWithKey to disable the SpecConstr
+           -- optimalization. There are too many call patterns here so several
+--- a/tests/map-properties.hs
++++ b/tests/map-properties.hs
+@@ -1203,6 +1203,7 @@
+                                             (Nothing, Just y) -> if keep_y then Just (k, y) else Nothing
+                                             (Just x, Nothing) -> if keep_x then Just (k, x) else Nothing
+                                             (Just x, Just y) -> (\v -> (k, v)) `fmap` f k x y
++                                            (Nothing, Nothing) -> Nothing -- unreachable: k is a key of xs' or ys'
+ 
+           -- We prevent inlining testMergeWithKey to disable the SpecConstr
+           -- optimalization. There are too many call patterns here so several

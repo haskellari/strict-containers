@@ -174,6 +174,7 @@ main = defaultMain Properties.HashMapStrict.tests
 EOF
 	cat >> "$TESTS_CABAL" <<EOF
 test-suite hashmap-strict-properties
+  import:           warnings
   default-language: Haskell2010
   hs-source-dirs:   tests
   main-is:          HashMapMain.hs

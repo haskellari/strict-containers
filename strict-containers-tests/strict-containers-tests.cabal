@@ -24,6 +24,11 @@ test-suite strictness-tests
   hs-source-dirs:   .
   main-is:          StrictTests.hs
   type:             exitcode-stdio-1.0
+  ghc-options:      -Wmissing-methods -Wmissing-fields
+  if impl(ghc >= 9.0)
+    ghc-options:    -Wincomplete-patterns -Wincomplete-uni-patterns
+  if impl(ghc >= 9.4)
+    ghc-options:    -Wunused-packages
   build-depends:
       strict-containers
     , strict-containers-lens
