@@ -160,9 +160,13 @@ if [ -z "$CLEAN" ]; then
 	rename_modules Data/IntMap Data/Strict/IntMap/Autogen "$TESTDIR"/IntMapValidity.hs
 	rename_modules Utils/Containers/Internal Data/Strict/ContainersUtils/Autogen "$TESTDIR"/IntMapValidity.hs
 	mkdir -p "$TESTDIR"/Properties "$TESTDIR"/Util
-	cp -a ../contrib/unordered-containers/tests/Properties/{HashMapLazy,HashMapStrict}.hs "$TESTDIR"/Properties/
+	# Upstream's HashMapStrict.hs just does #define STRICT and #include
+	# "HashMapLazy.hs". An #include'd file isn't part of the sdist unless listed
+	# in extra-source-files, so instead copy HashMapLazy.hs as HashMapStrict.hs
+	# and define STRICT via cpp-options.
+	cp -a ../contrib/unordered-containers/tests/Properties/HashMapLazy.hs "$TESTDIR"/Properties/HashMapStrict.hs
 	cp -a ../contrib/unordered-containers/tests/Util/Key.hs "$TESTDIR"/Util/
-	rename_modules Data/HashMap Data/Strict/HashMap/Autogen "$TESTDIR"/Properties/HashMapLazy.hs
+	rename_modules Data/HashMap Data/Strict/HashMap/Autogen "$TESTDIR"/Properties/HashMapStrict.hs
 	cat > "$TESTDIR"/HashMapMain.hs <<EOF
 module Main (main) where
 
@@ -179,6 +183,7 @@ test-suite hashmap-strict-properties
   hs-source-dirs:   tests
   main-is:          HashMapMain.hs
   type:             exitcode-stdio-1.0
+  cpp-options:      -DSTRICT
   other-modules:
     Properties.HashMapStrict
     Util.Key
