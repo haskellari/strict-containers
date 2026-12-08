@@ -1203,6 +1203,7 @@ prop_mergeWithKeyModel xs ys
                                             (Nothing, Just y) -> if keep_y then Just (k, y) else Nothing
                                             (Just x, Nothing) -> if keep_x then Just (k, x) else Nothing
                                             (Just x, Just y) -> (\v -> (k, v)) `fmap` f k x y
+                                            (Nothing, Nothing) -> Nothing -- unreachable: k is a key of xs' or ys'
 
           -- We prevent inlining testMergeWithKey to disable the SpecConstr
           -- optimalization. There are too many call patterns here so several
