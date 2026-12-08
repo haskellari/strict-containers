@@ -40,9 +40,5 @@ test-suite strictness-tests
 
   build-depends:
       ghc-heap
-    , HUnit
-    , QuickCheck                  >=2.7.1
     , tasty
     , tasty-hunit
-    , tasty-quickcheck
-    , transformers
